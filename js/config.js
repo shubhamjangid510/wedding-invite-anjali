@@ -22,9 +22,9 @@ window.INVITE = {
     short: "Anjali",
     full: "Anjali",
     relation: "सुपुत्री · Daughter of",
-    parents: "Shri Rajesh & Smt. Anju",
+    parents: "Shri Rajesh Mathur & Smt. Anju Mathur",
     grandRelation: "सुपौत्री · Granddaughter of",
-    grandparents: "Late Shri Damodar Prasad Ji & Smt. Rampyari Devi",
+    grandparents: "Late Shri Damodar Prasad Mathur Ji & Smt. Rampyari Mathur",
     city: "",
     photo: "assets/img/bride.webp"
   },
