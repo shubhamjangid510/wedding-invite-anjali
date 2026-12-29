@@ -1,0 +1,393 @@
+/* Royal maroon and gold invite.
+   Motion: two scroll-driven pinned scenes at the top (the envelope, then the palace window;
+   main.js feeds them smoothed progress), a pinned vows scene, plus reveals, parallax,
+   a card carousel and ambient loops. */
+:root {
+  --wine: #2e0710;
+  --night: #240710;
+  --maroon: #4a0f1c;
+  --gold: #d9b56a;
+  --gold-hi: #f3dc9d;
+  --gold-lo: #a67c2e;
+  --ivory: #f7f0df;
+  --paper: #f4ead3;
+  --ink: #5a1a26;
+  --display: "Cinzel Decorative", "Cinzel", Georgia, serif;
+  --caps: Cinzel, Georgia, serif;
+  --body: "Cormorant Garamond", Georgia, serif;
+  --deva: "Tiro Devanagari Hindi", "Noto Serif Devanagari", serif;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --env: min(62vw, 34vh, 300px);
+  --vh: 1vh;
+  --gar: clamp(110px, calc(var(--vh) * 21), 230px);
+}
+
+@supports (height: 1svh) { :root { --vh: 1svh; } }
+* { box-sizing: border-box; }
+html { color-scheme: dark; scrollbar-gutter: stable; }
+/* held on the envelope until the seal is tapped */
+html.held, html.held body { overflow: hidden; overscroll-behavior: none; }
+body {
+  margin: 0;
+  background: linear-gradient(rgba(46, 7, 16, .45), rgba(46, 7, 16, .45)), var(--wine) url("../assets/art/damask.webp") repeat;
+  background-size: auto, 420px;
+  color: var(--ivory);
+  font-family: var(--body);
+  font-size: 19px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+p, h1, h2, h3, figure, ol { margin: 0; padding: 0; }
+.deva { font-family: var(--deva); }
+.caps { font-family: var(--caps); font-size: 12px; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); }
+.display { font-family: var(--display); font-weight: 400; font-size: clamp(28px, 8.4vw, 40px); line-height: 1.15; color: var(--ivory); text-wrap: balance; margin-top: 10px; }
+.sub { margin-top: 6px; font-size: 20px; color: var(--gold); }
+/* Hindi line with its English line beneath */
+.bi { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bi .deva { font-size: 19px; color: var(--gold-hi); line-height: 1.4; }
+.bi .caps { font-size: 10.5px; }
+
+#petals { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
+
+/* ivory handmade paper with faint paisley motifs */
+.paper { background: var(--ivory) url("../assets/art/paper.webp") center / cover; color: var(--ink); }
+.paper .caps, .paper .bi .deva { color: var(--ink); }
+
+main { position: relative; z-index: 1; }
+/* full-width bands; the text stays in a centred column */
+section { position: relative; padding: 96px max(22px, calc(50% - 258px)); text-align: center; overflow: clip; }
+/* scalloped gold edge between sections */
+.edge::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 13px; background: radial-gradient(circle at 12px 0, var(--gold) 0 9px, transparent 10px) 0 0 / 24px 13px repeat-x; opacity: .85; z-index: 2; }
+
+/* Carved arch card: text sits on the cream centre of the painting */
+.archcard { position: relative; aspect-ratio: 3 / 4; background: url("../assets/art/arch.webp") center / cover; color: var(--ink); box-shadow: 0 14px 34px rgba(40, 6, 14, .45); }
+.archcard-in { position: absolute; inset: 27% 22% 25%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+
+/* ---------- Scene 1: the envelope. Every moving part is placed by main.js from scroll progress ---------- */
+.open { height: 430vh; padding: 0; overflow: visible; }
+.open-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; --idle: 1; }
+.open-head { position: absolute; top: calc(var(--vh) * 3); left: 0; right: 0; padding: 0 20px; opacity: var(--head, 1); animation: rise 1s var(--ease) both; }
+/* the three idols: Ganesh ji in the middle and a little taller, all standing on one line */
+.idols { --idol: clamp(58px, calc(var(--vh) * 10.5), 120px); position: relative; display: flex; justify-content: center; align-items: flex-end; gap: clamp(16px, 6vw, 44px); margin-bottom: 8px; }
+.idols::before { content: ""; position: absolute; left: 50%; bottom: -6%; width: min(86vw, 420px); height: 120%; transform: translateX(-50%); background: radial-gradient(ellipse at 50% 70%, rgba(217, 181, 106, .32), transparent 68%); pointer-events: none; }
+.idols img { position: relative; width: auto; max-width: none; filter: drop-shadow(0 5px 6px rgba(90, 26, 38, .28)); }
+.idols .side { height: var(--idol); }
+.idols .mid { height: calc(var(--idol) * 1.16); }
+.om { font-size: 22px; line-height: 1.3; color: #8a5a14; margin-bottom: 6px; }
+.open-head .bi .deva { font-size: 21px; }
+.open-head .bi .caps { font-size: 11.5px; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+/* nothing of the envelope shows until its pictures have loaded */
+.env-wrap { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.env-wrap.ready { opacity: 1; animation: drop .8s var(--ease) both, float 5s ease-in-out .9s infinite; }
+html:not(.js) .env-wrap { opacity: 1; }
+@keyframes drop { from { opacity: 0; transform: translateY(-50px) scale(.94); } }
+@keyframes float { 50% { transform: translateY(calc(var(--idle) * -9px)); } }
+.envbox { position: absolute; left: 50%; top: 57%; width: var(--env); aspect-ratio: 772 / 1050; transform: translate(-50%, -50%); perspective: 1500px; pointer-events: auto; cursor: pointer; will-change: transform; }
+.env-back, .env-pocket, .env-flap { position: absolute; inset: 0; will-change: transform, opacity; }
+.env-back { inset: 0 1.5% 1.5%; z-index: 1; border-radius: 3px; background: linear-gradient(rgba(20, 3, 8, .62), rgba(20, 3, 8, .3) 55%, rgba(20, 3, 8, .5)), #4a0f1c url("../assets/art/lining.webp") center top / 62% auto; box-shadow: 0 22px 36px rgba(60, 10, 20, .38); }
+.env-pocket { z-index: 3; background: url("../assets/art/envelope.webp") center / 100% 100%; clip-path: polygon(0 3.4%, 48% 51.6%, 50% 53.2%, 52% 51.6%, 100% 3.4%, 100% 100%, 0 100%); }
+/* gold piping along the pocket's cut edge */
+.env-edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* the flap is hinged on the top edge; its back face is the patterned lining */
+.env-flap { z-index: 4; transform-origin: 50% 0; }
+.flap-front, .flap-back { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% 3.4%, 52% 51.6%, 50% 53.2%, 48% 51.6%, 0 3.4%); }
+.flap-front { background: url("../assets/art/envelope.webp") center / 100% 100%; }
+/* main.js swaps the two faces as the flap passes edge-on */
+.flap-back { visibility: hidden; background: var(--gold-lo); }
+.env-flap.turned .flap-front { visibility: hidden; }
+.env-flap.turned .flap-back { visibility: visible; }
+.flap-back::before { content: ""; position: absolute; inset: 0; clip-path: polygon(4% 0, 96% 0, 96% 3%, 50% 49.4%, 4% 3%); background: linear-gradient(rgba(20, 3, 8, .05), rgba(20, 3, 8, .3)), #5a1322 url("../assets/art/lining.webp") center top / 62% auto; }
+/* the card is hidden below the envelope's bottom edge until it has slid all the way out */
+.card-clip { position: absolute; inset: 0; z-index: 2; clip-path: inset(-300vh -100vw 2.5% -100vw); }
+.card-clip.out { z-index: 6; clip-path: none; }
+.open-card { position: absolute; left: 50%; top: 50%; width: min(88vw, 400px, calc((100vh - 150px) * .75)); border-radius: 3px; transform: translate(-50%, -50%) scale(.5); will-change: transform; }
+.open-card .archcard-in > :not(.card-names) { opacity: var(--lines, 0); }
+.card-top { font-size: 17px; color: #8a5a14; }
+.card-line { font-size: 15px; line-height: 1.3; font-style: italic; }
+.card-names { font-family: var(--display); font-weight: 700; font-size: clamp(25px, 7.6vw, 34px); line-height: 1.12; color: #6a1422; margin: 4px 0; }
+.card-names span { display: block; }
+.card-names .amp { font-family: var(--body); font-style: italic; font-weight: 400; font-size: .7em; color: #8a5a14; }
+.card-date { font-family: var(--caps); font-size: clamp(9.5px, 2.8vw, 12px); letter-spacing: .06em; white-space: nowrap; text-transform: uppercase; }
+.card-place { font-family: var(--caps); font-size: 10.5px; letter-spacing: .3em; text-transform: uppercase; color: #8a5a14; }
+.seal {
+  position: absolute; z-index: 5; left: 50%; top: 52%; width: 34%; aspect-ratio: 429 / 440; margin: 0; padding: 0; border: 0;
+  background: url("../assets/art/seal.webp") center / contain no-repeat;
+  transform: translate(-50%, -50%) scale(var(--seal-s, 1)); opacity: var(--seal-o, 1);
+  filter: drop-shadow(0 6px 8px rgba(30, 4, 10, .5)); cursor: pointer;
+  font-family: var(--caps); font-weight: 600; font-size: calc(var(--env) * .05); letter-spacing: .04em; color: #5a1420;
+  -webkit-tap-highlight-color: transparent;
+}
+.seal::after { content: ""; position: absolute; inset: -12%; border-radius: 50%; border: 1px solid rgba(166, 124, 46, .8); animation: ring 2.4s ease-out infinite; }
+@keyframes ring { from { transform: scale(.82); opacity: .9; } to { transform: scale(1.4); opacity: 0; } }
+.seal:focus-visible { outline: 3px solid var(--ink); outline-offset: 8px; }
+.hint { position: absolute; left: 0; right: 0; bottom: 5vh; padding: 0 20px; opacity: var(--head, 1); animation: rise .7s var(--ease) .25s both; }
+.hint .deva { font-size: 18px; text-wrap: balance; }
+.hint .caps { animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .4; } }
+.scrollcue { display: none; }
+.scrollcue .deva { font-size: 16px; }
+@keyframes nudge { 50% { transform: translateY(7px); } }
+/* the paper dims to night before the curtains */
+.open-veil { position: absolute; inset: 0; z-index: 9; background: var(--night); opacity: var(--veil, 0); pointer-events: none; }
+
+/* ---------- Scene 2: curtains part, the view passes through the palace window, the couple arrive ---------- */
+.royal { height: 620vh; padding: 0; overflow: visible; background: var(--night); }
+.royal-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: radial-gradient(ellipse at 50% 58%, #45101e, var(--night) 68%); --part: 0; --g: 0; --t1: 0; --t2: 0; --t3: 0; --c: 0; --shade: 0; }
+.royal-art { position: absolute; inset: 0; overflow: hidden; will-change: clip-path; }
+.royal-art img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform; }
+.royal-art::after { content: ""; position: absolute; inset: 0; opacity: var(--shade); background: linear-gradient(rgba(36, 7, 16, .66), rgba(36, 7, 16, .2) 44%, rgba(36, 7, 16, 0) 62%, rgba(36, 7, 16, .6)); }
+.jharokha { position: absolute; left: 0; top: 0; z-index: 2; max-width: none; height: auto; pointer-events: none; will-change: transform, opacity; }
+.curtain { position: absolute; top: 0; z-index: 3; height: 100%; width: calc(50vw + 1px); max-width: none; object-fit: cover; object-position: left top; pointer-events: none; will-change: transform; }
+.curtain.left { left: 0; transform: translateX(calc(var(--part) * -104%)); }
+.curtain.right { right: 0; transform: translateX(calc(var(--part) * 104%)) scaleX(-1); }
+.enter-cue { position: absolute; left: 0; right: 0; bottom: 4vh; z-index: 4; padding: 0 20px; opacity: var(--cue2, 1); }
+.enter-cue .caps { animation: breathe 2.4s ease-in-out infinite; }
+.garland { position: absolute; z-index: 4; top: 0; left: 0; right: 0; height: var(--gar); background: url("../assets/art/garland.webp") center top / auto 100% repeat-x; transform: translateY(calc((1 - var(--g)) * -104%)); will-change: transform; }
+.hero-text { position: absolute; z-index: 4; left: 0; right: 0; top: calc(var(--gar) + var(--vh)); padding: 0 18px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hero-top { font-size: clamp(22px, calc(var(--vh) * 3.6), 36px); line-height: 1.3; color: var(--gold-hi); text-shadow: 0 2px 12px rgba(36, 7, 16, .8); opacity: var(--t1); transform: translateY(calc((1 - var(--t1)) * 20px)); }
+.hero-line { margin-top: 8px; font-size: 11px; letter-spacing: .3em; color: var(--ivory); text-shadow: 0 1px 8px rgba(36, 7, 16, .9); opacity: var(--t1); }
+.hero-names { display: flex; flex-direction: column; align-items: center; margin-top: 12px; font-family: var(--display); font-size: min(11.5vw, calc(var(--vh) * 6), 84px); line-height: 1.08; filter: drop-shadow(0 2px 3px rgba(36, 7, 16, .9)) drop-shadow(0 4px 16px rgba(36, 7, 16, .8)); opacity: var(--t2); transform: translateY(calc((1 - var(--t2)) * 26px)) scale(calc(.94 + var(--t2) * .06)); }
+.hero-names span { background: linear-gradient(180deg, #fff3c9, var(--gold) 55%, var(--gold-lo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-names .amp { font-family: var(--body); font-style: italic; font-size: .62em; }
+.hero-pill { display: inline-flex; flex-direction: column; gap: 3px; margin-top: 16px; padding: 10px 26px; border-radius: 999px; border: 1px solid rgba(217, 181, 106, .55); background: rgba(46, 7, 16, .8); opacity: var(--t3); transform: translateY(calc((1 - var(--t3)) * 20px)); }
+.hero-pill b { font-family: var(--caps); font-weight: 500; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-hi); }
+.hero-pill span { font-family: var(--caps); font-size: 10px; letter-spacing: .34em; text-transform: uppercase; color: var(--gold); }
+.hero-couple { position: absolute; z-index: 3; bottom: -1vh; left: 50%; height: min(calc(var(--vh) * 46), calc(var(--vh) * 78.4 - var(--gar) - 128px)); width: auto; max-width: none; transform: translateX(-50%) translateY(calc((1 - var(--c)) * 104%)); filter: drop-shadow(0 0 18px rgba(36, 7, 16, .5)); will-change: transform; }
+@media (orientation: landscape) and (min-width: 800px) {
+  .garland { height: clamp(140px, 27vh, 270px); }
+  .hero-text { left: 4vw; right: auto; width: 48vw; top: 54%; transform: translateY(-50%); }
+  .hero-names { flex-direction: row; gap: .28em; font-size: min(4.1vw, 10vh, 76px); white-space: nowrap; }
+  .hero-couple { left: auto; right: 15vw; height: 68vh; transform: translateY(calc((1 - var(--c)) * 104%)); }
+}
+
+/* ---------- Save the date ---------- */
+.savedate { padding-top: 84px; padding-bottom: 84px; }
+.count-title { margin-top: 34px; }
+/* countdown: four glowing orbs, each with a gold arc showing how much of that unit is left */
+.count { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 3vw, 34px); max-width: 620px; margin: 22px auto 0; }
+.unit { display: flex; flex-direction: column; align-items: center; }
+.orb { position: relative; width: 100%; max-width: 124px; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.orb::before { content: ""; position: absolute; inset: 11%; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #8a2238, #5a1322 48%, #2e0710 100%); box-shadow: inset 0 -8px 16px rgba(0, 0, 0, .45), inset 0 3px 8px rgba(243, 220, 157, .16), 0 0 0 1px rgba(217, 181, 106, .5), 0 8px 18px rgba(0, 0, 0, .4); }
+.orb svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.orb .dots { fill: none; stroke: rgba(217, 181, 106, .4); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: .1 5; }
+.orb .arc { fill: none; stroke: var(--gold); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 0 100; filter: drop-shadow(0 0 4px rgba(243, 220, 157, .7)); transition: stroke-dasharray .9s var(--ease); }
+.orb b { position: relative; font-family: var(--caps); font-weight: 600; font-size: clamp(21px, 6.4vw, 40px); line-height: 1; font-variant-numeric: tabular-nums; background: linear-gradient(180deg, #fff3c9, var(--gold) 60%, var(--gold-lo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.unit span { font-family: var(--caps); font-size: clamp(8.5px, 2.4vw, 12px); letter-spacing: .2em; text-transform: uppercase; color: var(--ivory); }
+.unit i { font-style: normal; font-size: clamp(13px, 3.6vw, 17px); color: var(--gold); }
+
+/* Pictures: a frame that becomes a labelled slot if the file is missing */
+.pic { position: relative; overflow: hidden; }
+.pic img { width: 100%; height: 100%; object-fit: cover; }
+.pic.missing { background: var(--maroon); border: 1px dashed var(--gold); }
+.pic.missing img { display: none; }
+.pic.missing::after { content: "Add " attr(data-label); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--ivory); }
+.goldarch { border-radius: 999px 999px 10px 10px; border: 2px solid var(--gold); box-shadow: 0 0 0 6px var(--wine), 0 0 0 7px var(--gold-lo), 0 16px 30px rgba(0, 0, 0, .45); }
+.goldframe { border: 2px solid var(--gold); box-shadow: 0 0 0 6px var(--wine), 0 0 0 7px var(--gold-lo), 0 16px 30px rgba(0, 0, 0, .45); }
+
+/* ---------- Ganesha, with slowly turning rays of light ---------- */
+.invoke { display: flex; flex-direction: column; align-items: center; gap: 26px; }
+.halo { position: relative; display: grid; place-items: center; }
+.rays {
+  position: absolute; width: 170%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(rgba(243, 220, 157, .22) 0 4deg, transparent 4deg 12deg);
+  -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); mask: radial-gradient(circle, #000 20%, transparent 68%);
+  animation: spin 50s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.ganesha { width: min(72vw, 280px); aspect-ratio: 1 / 1.12; background: radial-gradient(ellipse at 50% 40%, #fbf6e9, #ead9b4); animation: hover 6s ease-in-out infinite; }
+.ganesha img { object-fit: contain; transform: scale(1.12); transform-origin: 50% 50%; }
+@keyframes hover { 50% { transform: translateY(-8px); } }
+.shloka { font-size: 18px; line-height: 1.8; color: var(--gold-hi); }
+
+/* ---------- Families ---------- */
+.families { padding-top: 150px; }
+/* hanging marigold strings with bells, swaying */
+.toran { position: absolute; top: 12px; left: 0; right: 0; display: flex; justify-content: space-around; padding: 0 10px; pointer-events: none; }
+.toran i { display: block; width: 9px; height: var(--h); transform-origin: 50% 0; animation: sway 3.6s ease-in-out var(--dl) infinite alternate; background: radial-gradient(circle, var(--c) 0 42%, transparent 46%) center top / 9px 10px repeat-y; position: relative; }
+.toran i::after { content: ""; position: absolute; left: 50%; bottom: -15px; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50% 50% 28% 28%; background: radial-gradient(circle at 35% 30%, var(--gold-hi), var(--gold-lo)); box-shadow: 0 5px 0 -3px var(--gold-lo); }
+@keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.invite-hin { max-width: 22ch; margin: 30px auto 10px; font-size: 22px; line-height: 1.6; color: var(--gold-hi); text-wrap: balance; }
+.invite-line { max-width: 30ch; margin: 0 auto; font-style: italic; text-wrap: balance; }
+.people { display: flex; flex-direction: column; align-items: center; gap: 26px; margin-top: 54px; }
+.person { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.person .pic { width: 214px; height: 392px; margin-bottom: 26px; }
+.person .pic img { transform: scale(1.3); transform-origin: 50% 48%; transition: transform 2s var(--ease) .1s; }
+.person .pic.in img { transform: scale(1.07); }
+.person h3 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.15; overflow-wrap: anywhere; }
+.person .rel { margin-top: 10px; font-family: var(--caps); font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+.person .rel .deva { font-size: 15px; letter-spacing: 0; }
+.person .who { font-size: 19px; line-height: 1.35; max-width: 26ch; }
+.and { font-family: var(--body); font-style: italic; font-size: 40px; color: var(--gold); }
+
+/* gold lettering with a moving glint */
+.person h3, .names-end {
+  background: linear-gradient(100deg, var(--gold) 0 40%, #fff8dc 50%, var(--gold) 60% 100%) 0 0 / 260% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: glint 4.5s linear infinite;
+}
+@keyframes glint { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+
+/* ---------- Couple ---------- */
+.couple { padding-top: 40px; }
+.blessing { margin-top: 34px; font-size: 17px; line-height: 1.8; color: var(--gold-hi); }
+.message { max-width: 26ch; margin: 16px auto 0; font-style: italic; font-size: 23px; line-height: 1.35; text-wrap: balance; }
+
+/* ---------- Festivities: cards turn as they pass the centre ---------- */
+/* pinned: the row of cards slides sideways as the guest scrolls (main.js sets the height) */
+.fest { padding: 0; overflow: visible; --v: 0; }
+.fest-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: calc(var(--vh) * 5) 0 calc(var(--vh) * 17); }
+.fest-pin .display { font-size: clamp(26px, 7.4vw, 38px); }
+.cards-view { width: 100%; overflow: hidden; perspective: 1000px; }
+.cards { --cw: min(78vw, 330px, calc(var(--vh) * 39)); display: flex; gap: 18px; margin-top: calc(var(--vh) * 2); padding: 16px calc(50% - var(--cw) / 2) 26px; will-change: transform; }
+
+
+.cards .archcard { flex: none; width: var(--cw); --d: 0; --a: 0; transform: rotateY(calc(var(--d) * -30deg)) scale(calc(1 - var(--a) * .14)); filter: brightness(calc(1 - var(--a) * .35)); transition: transform .25s ease-out, filter .25s ease-out; }
+.f-hin { font-size: 17px; color: #8a5a14; }
+.f-name { font-family: var(--display); font-weight: 700; font-size: clamp(21px, 6.2vw, 27px); line-height: 1.1; color: #6a1422; }
+.f-when { font-family: var(--caps); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.f-venue { font-size: 16px; line-height: 1.25; font-style: italic; }
+.archcard a { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-height: 40px; color: #6a1422; text-decoration: none; border-bottom: 1px solid #8a5a14; }
+.archcard a .deva { font-size: 15px; line-height: 1.3; }
+.archcard a .en { font-family: var(--caps); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; }
+
+
+
+
+/* the elephant walks across as the guest scrolls */
+.elephant { position: absolute; bottom: 6px; left: calc(2% + var(--v) * (96% - min(170px, calc(var(--vh) * 19)))); width: min(170px, calc(var(--vh) * 19)); will-change: left; }
+.elephant img { width: 100%; height: auto; transform: scaleX(-1); animation: tread .9s ease-in-out infinite alternate; }
+@keyframes tread { from { transform: scaleX(-1) translateY(0) rotate(-1.2deg); } to { transform: scaleX(-1) translateY(-5px) rotate(1.2deg); } }
+
+/* ---------- Scene 2: the seven vows, one at a time ---------- */
+.vows { height: 520vh; padding: 0; overflow: visible; border-top: 4px double var(--gold-lo); }
+.vows-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 22px; background: radial-gradient(ellipse at 50% 46%, rgba(122, 22, 38, .8), transparent 66%); }
+.vows-pin .display { font-size: clamp(26px, 7.6vw, 36px); }
+.ring { position: relative; flex: none; width: 236px; height: 236px; margin-top: 22px; border-radius: 50%; border: 1px dashed rgba(217, 181, 106, .6); display: flex; align-items: center; justify-content: center; }
+.ring img { width: 176px; height: 176px; border-radius: 50%; object-fit: cover; border: 5px solid var(--ivory); box-shadow: 0 0 0 2px var(--gold), 0 0 40px rgba(243, 220, 157, .35); animation: breatheGlow 4s ease-in-out infinite; }
+@keyframes breatheGlow { 50% { box-shadow: 0 0 0 2px var(--gold), 0 0 70px rgba(243, 220, 157, .6); } }
+.ring .dot { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: rgba(217, 181, 106, .45); transition: background .5s, transform .5s; }
+.ring .dot.on { background: var(--gold-hi); transform: scale(1.3); }
+.orbit { position: absolute; inset: -8px; border-radius: 50%; transform: rotate(var(--turn, 0deg)); transition: transform 1s var(--ease); }
+.orbit::before { content: ""; position: absolute; left: 50%; top: 0; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: radial-gradient(#fff8dc, var(--gold)); box-shadow: 0 0 16px 6px rgba(243, 220, 157, .7); }
+.vowbox { position: relative; width: 100%; max-width: 340px; height: 150px; margin-top: 22px; }
+.vow { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; opacity: 0; transform: translateY(26px); transition: opacity .6s ease, transform .6s var(--ease); }
+.vow.on { opacity: 1; transform: none; }
+.vow.past { transform: translateY(-26px); }
+.vow .h { font-size: 25px; color: var(--gold-hi); }
+.vow .t { font-size: 21px; line-height: 1.3; text-wrap: balance; }
+
+/* ---------- Venue ---------- */
+.rule { display: block; width: 190px; height: 1px; margin: 18px auto 0; background: linear-gradient(90deg, transparent, var(--gold), transparent); position: relative; }
+.rule::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; transform: rotate(45deg); background: var(--gold); }
+.js .rule.rv { transform: scaleX(0); opacity: 1; transition: transform 1.2s var(--ease); }
+.js .rule.rv.in { transform: scaleX(1); }
+.address { margin-top: 18px; font-size: 20px; }
+.btn { position: relative; overflow: hidden; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; margin-top: 28px; padding: 8px 30px; border: 1px solid var(--gold); color: var(--gold-hi); text-decoration: none; transition: background .25s, color .25s; }
+.btn .deva { font-size: 18px; line-height: 1.3; }
+.btn span:last-child { font-family: var(--caps); font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase; }
+.btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 46px; left: -60px; background: linear-gradient(100deg, transparent, rgba(255, 248, 220, .45), transparent); animation: shine 3.4s ease-in-out infinite; }
+@keyframes shine { 0%, 55% { left: -60px; } 100% { left: 110%; } }
+.btn:hover, .btn:focus-visible { background: var(--gold); color: var(--wine); outline: none; }
+
+/* ---------- Closing ---------- */
+.closing { padding-bottom: 130px; }
+.halo.small { margin-bottom: 34px; }
+.halo.small .rays { width: 300px; }
+.medal { position: relative; width: 104px; height: 104px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, var(--gold-hi), var(--gold) 45%, var(--gold-lo)); box-shadow: 0 0 0 4px #7a1626, 0 0 0 6px var(--gold), 0 0 0 11px #7a1626, 0 0 0 12px var(--gold-lo), 0 0 44px rgba(217, 181, 106, .35); font-family: var(--caps); font-weight: 600; font-size: 20px; color: #6a1422; letter-spacing: .06em; }
+.closing-hindi { font-size: 26px; line-height: 1.5; color: var(--gold-hi); }
+.closing-en { margin-top: 8px; font-style: italic; font-size: 21px; }
+.names-end { margin: 22px 0 14px; }
+.contact { margin-top: 26px; font-size: 18px; }
+.contact a { color: var(--gold-hi); }
+
+/* Music */
+.music { position: fixed; top: 14px; right: 14px; z-index: 8; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid var(--gold); background: rgba(46, 7, 16, .85); color: var(--gold); cursor: pointer; }
+.music[hidden] { display: none; }
+.music[aria-pressed="false"] { opacity: .65; }
+
+/* ---------- Reveals as things scroll into view (only when scripting runs) ---------- */
+.js .rv { opacity: 0; transform: translateY(30px); transition: opacity 1s ease var(--dl, 0s), transform 1s var(--ease) var(--dl, 0s); }
+.js .rv.l { transform: translateX(-70px) rotate(-5deg); }
+.js .rv.r { transform: translateX(70px) rotate(5deg); }
+.js .rv.z { transform: scale(.7); }
+.js .rv.spin { transform: rotate(-200deg) scale(.3); transition-duration: 1.4s; }
+.js .rv.in { opacity: 1; transform: none; }
+/* frame unrolls from the bottom up; negative insets keep the gold rings visible */
+.js .rv.clip { opacity: 1; transform: none; clip-path: inset(100% -20px -20px -20px); transition: clip-path 1.5s var(--ease) var(--dl, 0s); }
+.js .rv.clip.in { clip-path: inset(-20px); }
+/* headings: letters rise one by one */
+.js .rv[data-split], .js .rv[data-words] { opacity: 1; transform: none; }
+.ch, .wd { display: inline-block; }
+.wword { display: inline-block; white-space: nowrap; }
+.js .rv .ch { opacity: 0; transform: translateY(.7em) rotate(10deg); transition: opacity .6s ease, transform .7s var(--ease); transition-delay: calc(var(--i) * 45ms); }
+.js .rv .wd { opacity: 0; transform: translateY(.5em); filter: blur(5px); transition: opacity .7s ease, transform .7s var(--ease), filter .7s ease; transition-delay: calc(var(--i) * 110ms); }
+.js .rv.in .ch, .js .rv.in .wd { opacity: 1; transform: none; filter: none; }
+
+@media (min-width: 700px) {
+  .people { flex-direction: row; justify-content: center; align-items: flex-start; }
+  .people .and { align-self: center; }
+  .person { flex: 1; }
+}
+
+/* Calm mode: reduced motion. Nothing is pinned or driven by scroll; main.js places the
+   two opening scenes in their finished state. */
+.calm .open, .calm .royal, .calm .vows { height: auto; }
+.calm .open-pin, .calm .royal-pin { position: relative; }
+.calm .env-back, .calm .env-flap, .calm .env-pocket, .calm .seal, .calm .hint, .calm .open-head, .calm .scrollcue, .calm .jharokha, .calm .curtain, .calm .enter-cue { display: none; }
+.calm .vows-pin { position: static; height: auto; overflow: visible; display: block; padding: 84px 22px; }
+.calm .ring { margin-inline: auto; }
+.calm .vowbox { height: auto; margin-inline: auto; display: flex; flex-direction: column; gap: 22px; }
+.calm .vow { position: static; opacity: 1; transform: none; }
+.calm .elephant { left: 16px; }
+/* Reduce Motion: looping decorations play once and stop; everything else stays. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-iteration-count: 1 !important; }
+}
+
+/* ---------- Seven vows: bright ring, picture on an ivory disc ---------- */
+.ring { --ring: min(64vw, 250px); width: var(--ring); height: var(--ring); border: 2px solid var(--gold); box-shadow: 0 0 20px rgba(243, 220, 157, .4), inset 0 0 20px rgba(243, 220, 157, .18); }
+.ring img { width: 74%; height: 74%; padding: 3%; object-fit: contain; background: radial-gradient(circle, #fffaf0, #f5e8cb); border: 3px solid var(--gold); box-shadow: 0 0 0 1px var(--gold-lo), 0 0 46px rgba(243, 220, 157, .5); }
+@keyframes breatheGlow { 50% { box-shadow: 0 0 0 1px var(--gold-lo), 0 0 80px rgba(243, 220, 157, .75); } }
+.ring .dot { width: 14px; height: 14px; margin: -7px; opacity: .8; background: radial-gradient(circle at 35% 30%, #fff8dc, var(--gold) 60%, var(--gold-lo)); box-shadow: 0 0 12px 3px rgba(243, 220, 157, .55); transition: opacity .5s, transform .5s, box-shadow .5s; }
+.ring .dot.on { opacity: 1; transform: scale(1.25); background: radial-gradient(circle at 35% 30%, #ffffff, var(--gold-hi) 55%, var(--gold)); box-shadow: 0 0 18px 6px rgba(243, 220, 157, .85); }
+.orbit { inset: -9px; }
+/* laptop: ring on the left, the vow beside it */
+@media (orientation: landscape) and (min-width: 900px) {
+  .vows-pin { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto; align-content: center; align-items: center; column-gap: 5vw; padding: 4vh 8vw; }
+  .vows-pin > .caps, .vows-pin > .display, .vows-pin > .sub { grid-column: 1 / -1; }
+  .vows-pin .display { font-size: clamp(34px, 3.6vw, 52px); }
+  .ring { --ring: min(32vw, 54vh, 460px); grid-row: 4; grid-column: 1; justify-self: center; margin-top: 5vh; }
+  .vowbox { grid-row: 4; grid-column: 2; justify-self: start; max-width: 520px; height: 230px; margin-top: 5vh; }
+  .vow { align-items: flex-start; justify-content: center; text-align: left; gap: 8px; }
+  .vow .h { font-size: 34px; }
+  .vow .t { font-size: 27px; }
+}
+
+/* ---------- Venue: palace courtyard behind an arched card ---------- */
+.venue { display: flex; align-items: center; justify-content: center; min-height: 100vh; min-height: 100svh; padding: 110px 18px; background: linear-gradient(rgba(46, 7, 16, .7), rgba(46, 7, 16, .3) 22%, rgba(46, 7, 16, .3) 78%, rgba(46, 7, 16, .75)), var(--wine) url("../assets/art/venue.webp") center / cover; }
+.venue-card { width: min(100%, 520px); padding: 104px 28px 46px; border-radius: 260px 260px 22px 22px; border: 1px solid rgba(217, 181, 106, .65); background: linear-gradient(rgba(64, 14, 27, .93), rgba(46, 7, 16, .96)); box-shadow: 0 0 0 7px rgba(46, 7, 16, .45), 0 30px 60px rgba(0, 0, 0, .55); }
+
+/* Older iPhones without aspect-ratio: give the envelope and cards their height another way */
+@supports not (aspect-ratio: 1) {
+  .envbox { height: calc(var(--env) * 1.36); }
+  .seal { height: calc(var(--env) * .349); }
+  .archcard::before { content: ""; display: block; padding-top: 133.33%; }
+  .ganesha { height: min(80.6vw, 314px); }
+}
+
+/* The decorative face draws 1 like the letter I, so dates use the plain capitals face */
+.savedate .display { font-family: var(--caps); letter-spacing: .02em; }
+/* Closing names: a plain italic ampersand with room either side */
+.names-end .amp { font-family: var(--body); font-style: italic; font-size: .8em; margin: 0 .32em; }
+
+/* Continue button: always within reach, one tap moves to the next part */
+.go-on { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 8; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 6px 16px 6px 18px; border-radius: 999px; border: 1px solid var(--gold); background: rgba(46, 7, 16, .9); color: var(--gold-hi); cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 0 4px rgba(217, 181, 106, .14); -webkit-tap-highlight-color: transparent; animation: goPulse 2.6s ease-in-out infinite; }
+.go-on[hidden] { display: none; }
+.go-on .deva { font-size: 14px; line-height: 1.2; }
+.go-on .caps { font-size: 9.5px; letter-spacing: .2em; color: var(--gold); }
+.go-on svg { animation: nudge 1.6s ease-in-out infinite; }
+.go-on:hover, .go-on:focus-visible { background: var(--gold); color: var(--wine); outline: none; }
+.go-on:hover .caps, .go-on:focus-visible .caps { color: var(--wine); }
+@keyframes goPulse { 50% { box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 0 9px rgba(217, 181, 106, .08); } }

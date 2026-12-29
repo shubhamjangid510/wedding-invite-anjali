@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anjali &amp; Shubham | Wedding Invitation</title>
+<meta name="description" content="आप सादर आमंत्रित हैं। 11 February 2027, Jaipur. Tap to open the invitation.">
+<!-- Link preview for WhatsApp and other apps. The picture address must be the full web address of the live site. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="शुभ विवाह · Wedding Invitation">
+<meta property="og:url" content="https://shubham-anjali-wedding-invite.vercel.app/">
+<meta property="og:title" content="Anjali &amp; Shubham | Wedding Invitation">
+<meta property="og:description" content="आप सादर आमंत्रित हैं। 11 February 2027, Jaipur. Tap to open the invitation.">
+<meta property="og:image" content="https://shubham-anjali-wedding-invite.vercel.app/assets/img/share-card.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Anjali and Shubham, wedding invitation, 11 February 2027, Jaipur">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2e0710">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Tiro+Devanagari+Hindi&display=swap">
+<link rel="preload" as="image" href="assets/art/envelope.webp">
+<link rel="preload" as="image" href="assets/art/paper.webp">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<canvas id="petals" aria-hidden="true"></canvas>
+
+<main id="invite">
+
+  <!-- Pinned scene 1: the seal fades, the flap opens, the card slides out and grows -->
+  <section class="open" id="open">
+    <div class="open-pin paper">
+      <div class="open-head">
+        <div class="idols">
+          <img class="side" src="assets/img/idol-hanuman.webp" alt="Shri Hanuman ji" width="216" height="480">
+          <img class="mid" src="assets/img/idol-ganesha.webp" alt="Shri Ganesh ji" width="206" height="334">
+          <img class="side" src="assets/img/idol-sai.webp" alt="Shri Sai Baba" width="363" height="480">
+        </div>
+        <p class="deva om" data-text="openingLine"></p>
+        <p class="bi"><span class="deva">आप सादर आमंत्रित हैं</span><span class="caps">You are cordially invited</span></p>
+      </div>
+      <div class="env-wrap">
+        <div class="envbox" id="envbox">
+          <div class="env-back" aria-hidden="true"></div>
+          <div class="env-flap" id="flap" aria-hidden="true"><i class="flap-front"></i><i class="flap-back"></i></div>
+          <div class="card-clip" id="cardClip">
+            <div class="archcard open-card" id="card">
+              <div class="archcard-in">
+                <p class="deva card-top">॥ शुभ विवाह ॥</p>
+                <p class="card-line" data-text="cardLine"></p>
+                <h1 class="card-names" id="names"></h1>
+                <p class="card-date" data-text="date"></p>
+                <p class="card-place" data-text="venueShort"></p>
+              </div>
+            </div>
+          </div>
+          <div class="env-pocket" aria-hidden="true"><svg class="env-edge" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="0,3.4 48,51.6 50,53.2 52,51.6 100,3.4" fill="none" stroke="#3a0a14" stroke-opacity=".55" stroke-width="7" vector-effect="non-scaling-stroke"/><polyline points="0,3.4 48,51.6 50,53.2 52,51.6 100,3.4" fill="none" stroke="#d9b56a" stroke-width="3" vector-effect="non-scaling-stroke"/></svg></div>
+          <button id="seal" class="seal" type="button" aria-label="Open the invitation"><span id="mono"></span></button>
+        </div>
+      </div>
+      <p class="bi hint"><span class="deva">एक खूबसूरत पैग़ाम के लिए मुहर पर क्लिक करे।</span><span class="caps">Tap the seal to open</span></p>
+      <p class="bi scrollcue" aria-hidden="true"><span class="deva">नीचे स्क्रॉल करें</span><span class="caps">Scroll</span></p>
+      <div class="open-veil" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- Pinned scene 2: curtains part, the view passes through a palace window, the couple arrive -->
+  <section class="royal" id="royal">
+    <div class="royal-pin">
+      <div class="royal-art" id="royalArt" aria-hidden="true">
+        <picture>
+          <source media="(orientation: landscape)" srcset="assets/art/palace-wide.webp">
+          <img id="royalImg" src="assets/art/palace-tall.webp" alt="">
+        </picture>
+      </div>
+      <img class="jharokha" id="jharokha" src="assets/art/jharokha.webp" alt="" width="677" height="1111" aria-hidden="true">
+      <img class="curtain left" src="assets/art/curtain.webp" alt="" width="864" height="1152" aria-hidden="true">
+      <img class="curtain right" src="assets/art/curtain.webp" alt="" width="864" height="1152" aria-hidden="true">
+      <p class="bi enter-cue" aria-hidden="true"><span class="deva">महल में पधारिए</span><span class="caps">Scroll to enter the palace</span></p>
+      <div class="garland" aria-hidden="true"></div>
+      <div class="hero-text">
+        <p class="deva hero-top">॥ शुभ विवाह ॥</p>
+        <p class="caps hero-line" data-text="heroLine"></p>
+        <p class="hero-names" id="heroNames"></p>
+        <p class="hero-pill"><b data-text="date"></b><span data-text="venueShort"></span></p>
+      </div>
+      <img class="hero-couple" src="assets/art/couple-back.webp" alt="The bride and groom, hand in hand, facing the palace" width="1097" height="1380">
+    </div>
+  </section>
+
+  <section class="savedate">
+    <p class="bi rv"><span class="deva">शुभ तिथि</span><span class="caps">Save the date</span></p>
+    <h2 class="display rv" data-text="date"></h2>
+    <p class="deva sub rv" data-text="dateHindi"></p>
+    <p class="bi count-title rv"><span class="deva">शुभ घड़ी की प्रतीक्षा</span><span class="caps">Counting the moments</span></p>
+    <div class="count rv" id="count" aria-label="Time until the wedding">
+      <div class="unit"><div class="orb"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="dots" cx="60" cy="60" r="57"/><circle class="arc" id="ad" cx="60" cy="60" r="57" pathLength="100"/></svg><b id="cd">0</b></div><span>Days</span><i class="deva">दिन</i></div>
+      <div class="unit"><div class="orb"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="dots" cx="60" cy="60" r="57"/><circle class="arc" id="ah" cx="60" cy="60" r="57" pathLength="100"/></svg><b id="ch">0</b></div><span>Hours</span><i class="deva">घंटे</i></div>
+      <div class="unit"><div class="orb"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="dots" cx="60" cy="60" r="57"/><circle class="arc" id="am" cx="60" cy="60" r="57" pathLength="100"/></svg><b id="cm">0</b></div><span>Minutes</span><i class="deva">मिनट</i></div>
+      <div class="unit"><div class="orb"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="dots" cx="60" cy="60" r="57"/><circle class="arc" id="as" cx="60" cy="60" r="57" pathLength="100"/></svg><b id="cs">0</b></div><span>Seconds</span><i class="deva">सेकंड</i></div>
+    </div>
+  </section>
+
+  <section class="invoke edge">
+    <div class="halo rv z">
+      <span class="rays" aria-hidden="true"></span>
+      <figure class="pic goldarch ganesha" data-label="ganesha.webp"><img id="ganeshaImg" alt="Lord Ganesha"></figure>
+    </div>
+    <p class="deva shloka rv" id="shloka" data-words></p>
+    <p class="caps rv" data-text="hostLine"></p>
+  </section>
+
+  <section class="families edge">
+    <div class="toran" id="toran" aria-hidden="true"></div>
+    <p class="caps rv">With the blessings of</p>
+    <h2 class="display rv" data-split>Our Families</h2>
+    <p class="deva sub rv">हमारा परिवार</p>
+    <p class="deva invite-hin rv" data-text="inviteHindi" data-words></p>
+    <p class="invite-line rv" data-text="inviteLine"></p>
+    <div class="people" id="people"></div>
+  </section>
+
+  <section class="couple">
+    <p class="bi rv"><span class="deva">शुभ आशीर्वाद</span><span class="caps">With your blessings</span></p>
+    <p class="deva blessing rv" id="blessing" data-words></p>
+    <p class="message rv" data-text="message"></p>
+  </section>
+
+  <!-- Pinned scene: the function cards slide past and the elephant walks as the guest scrolls -->
+  <section class="fest edge" id="fest">
+    <div class="fest-pin">
+      <p class="caps rv">The celebrations</p>
+      <h2 class="display rv" data-split>Festivities</h2>
+      <p class="deva sub rv">उत्सव</p>
+      <div class="cards-view"><div class="cards" id="cards"></div></div>
+      <div class="elephant" aria-hidden="true"><img src="assets/art/elephant.webp" alt="" width="700" height="537" loading="lazy"></div>
+    </div>
+  </section>
+
+  <!-- Pinned scene: one vow at a time as the guest scrolls -->
+  <section class="vows" data-scene>
+    <div class="vows-pin">
+      <p class="caps" data-text="vowsLine"></p>
+      <h2 class="display">The Seven Vows</h2>
+      <p class="deva sub">सात फेरे, सात वचन</p>
+      <div class="ring" id="ring" aria-hidden="true"><span class="orbit"></span><img src="assets/art/mandap.webp" alt="" width="640" height="640" loading="lazy"></div>
+      <div class="vowbox" id="vowbox"></div>
+    </div>
+  </section>
+
+  <section class="venue">
+    <div class="venue-card">
+    <p class="bi rv"><span class="deva" id="venueNoteHindi">समारोह स्थल</span><span class="caps" id="venueNote">The venue</span></p>
+    <h2 class="display rv" id="venueName" data-split></h2>
+    <span class="rule rv" aria-hidden="true"></span>
+    <p class="address rv" id="venueAddress"></p>
+    <a class="btn rv" id="venueMap" target="_blank" rel="noopener"><span class="deva">लोकेशन देखें</span><span>Open in Maps →</span></a>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="halo small rv spin">
+      <span class="rays" aria-hidden="true"></span>
+      <div class="medal" aria-hidden="true"><span id="mono2"></span></div>
+    </div>
+    <p class="deva closing-hindi rv" id="closingHindi" data-words></p>
+    <p class="closing-en rv" id="closingEn"></p>
+    <p class="display names-end rv" id="namesEnd"></p>
+    <p class="caps rv" id="closingFrom"></p>
+    <p class="contact rv" id="contact"></p>
+  </section>
+
+</main>
+
+<button id="goOn" class="go-on" type="button" hidden><span class="deva">आगे बढ़ें</span><span class="caps">Continue</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+<button id="music" class="music" type="button" aria-pressed="false" aria-label="Play or pause music" hidden>
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+</button>
+
+<script src="js/config.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
